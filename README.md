@@ -1,30 +1,193 @@
-# PerfKit — package + CLI
+# PerfKit — đo hiệu năng game Unity trên Android
 
-Thiết kế: `PERFKIT_OVERVIEW.md` (ưu tiên) và `PERFKIT_SPEC.md`. Phiên bản hiện tại: **0.1.0 — Giai đoạn 1, 2, 4 + CLI**.
+PerfKit gồm 2 phần:
+
+- **Package Unity** (`com.bravestars.perfkit` + `com.bravestars.automation`): cài vào game, đo frame time, hitch, GC,
+  memory, lỗi, ANR... ngay trên máy và ghi ra session.
+- **Công cụ trên máy tính** (trong `Cli~/`): lấy session từ điện thoại về, phân tích, tạo report HTML, so sánh, xem
+  memory snapshot. Có 3 bản dùng chung lõi: **PerfKit Web** (khuyên dùng), PerfKit Desktop và CLI `perfkit`.
+
+Thiết kế chi tiết: `PERFKIT_OVERVIEW.md` (ưu tiên) và `PERFKIT_SPEC.md`. Phiên bản hiện tại: **0.1.0**.
+
+- [1. Cài vào project Unity](#1-cài-vào-project-unity)
+- [2. Dùng PerfKit Web](#2-dùng-perfkit-web)
+- [3. Tham chiếu](#3-tham-chiếu) — bật/tắt, command/scenario, profile, chẩn đoán, CLI
+
+---
+
+## 1. Cài vào project Unity
+
+### Yêu cầu
+
+- Unity **2022.3** trở lên (đã kiểm tra trên **6000.0.66f2**), build Android.
+- Phải cài **cả 2 package**: `com.bravestars.perfkit` dùng `com.bravestars.automation` (chưa khai báo dependency
+  trong `package.json` vì UPM không cho package khai báo dependency dạng Git URL).
+
+### Cài qua Package Manager (Git URL)
+
+Trong Unity: **Window → Package Manager → `+` → Add package from git URL…**, thêm lần lượt (Automation trước):
 
 ```
-Assets/PerfToolKit/
+https://github.com/HoangVu202/perf-kit.git?path=com.bravestars.automation
+https://github.com/HoangVu202/perf-kit.git?path=com.bravestars.perfkit
+```
+
+Hoặc sửa thẳng `Packages/manifest.json` của game:
+
+```json
+{
+  "dependencies": {
+    "com.bravestars.automation": "https://github.com/HoangVu202/perf-kit.git?path=com.bravestars.automation",
+    "com.bravestars.perfkit": "https://github.com/HoangVu202/perf-kit.git?path=com.bravestars.perfkit"
+  }
+}
+```
+
+- Ghim phiên bản: thêm `#<tag hoặc commit>` vào cuối URL, ví dụ `...?path=com.bravestars.perfkit#v0.1.0`. Không ghim
+  thì Unity khoá theo commit lúc cài (ghi trong `Packages/packages-lock.json`); muốn lấy bản mới thì bấm **Update**
+  trong Package Manager hoặc xoá mục tương ứng trong `packages-lock.json`.
+- Repo private: máy cần đăng nhập được Git với GitHub (Git Credential Manager hoặc SSH). Với SSH dùng URL
+  `git@github.com:HoangVu202/perf-kit.git?path=...`.
+- Package cài theo cách này là chỉ đọc; mọi file của game (command, scenario, config) được tạo trong `Assets/`.
+
+### Setup lần đầu trong project
+
+1. Bật cờ: **Tools → PerfKit → Enable PERFKIT_ENABLED** (tự thêm cả `PERFKIT_ENABLED` và `AUTOMATION_ENABLED`), đợi
+   compile. Nên chỉ bật trong Build Profile dùng để đo, không bật ở profile release.
+2. **Tools → PerfKit → Setup Project** — chạy luôn `Tools/Automation/Setup Project` (tạo `Assets/Automation/Commands`
+   và registry rỗng `Assets/Automation/Generated/AutomationGeneratedRegistry.cs`), tạo `Assets/PerfKit/` (Scenarios,
+   Events, Generated, Resources), registry rỗng, `perfkit.budget.json`, `PerfKitConfig.asset`, và copy 2 skill
+   `perfkit-analysis`, `perfkit-authoring` (kèm template của cả hai package) vào `.claude/skills/`. Chạy lại an toàn:
+   không ghi đè file đã có. `Tools/PerfKit/Update Agent Skills` chỉ cập nhật skill.
+3. Chỉnh ngưỡng trong `Assets/PerfKit/perfkit.budget.json`; chọn profile (QA / Dev / CI) trong
+   `Assets/PerfKit/Resources/PerfKitConfig.asset` (xem [Profile](#profile-trong-perfkitconfig)).
+4. Build `.apk` (development build để có đủ counter, marker, snapshot, profiler; release build vẫn đo được frame
+   time/hitch/GC count/lỗi/freeze). Build `.aab` **luôn bị chặn** khi còn cờ — không lo lọt lên store.
+5. Trên máy: nút **PK** góc trái trên (hoặc chạm 3 ngón) → **Bắt đầu đo** → chơi → **Kết thúc đo** → **Chia sẻ**.
+   Artifact ở `Android/data/<package>/files/PerfKit/<gameId>/<version>/<session>/`. Lấy về máy tính bằng
+   [PerfKit Web](#2-dùng-perfkit-web) (trang **Thiết bị → Pull**).
+
+Gọi từ code game (không cần `#if`, tuỳ chọn; khi tắt cờ các lời gọi này bị xoá lúc compile):
+
+```csharp
+using Bravestars.Perf;
+
+PerfKit.Mark("boss_spawn");
+PerfKit.Raise<LevelStartedEvent>(("level", 12));   // class LevelStartedEvent : PerfEvent {}  → id "level.started"
+PerfKit.StartMeasuring("level_12"); PerfKit.StopMeasuring();
+```
+
+### Gỡ khỏi project
+
+1. **Tools → PerfKit → Disable PERFKIT_ENABLED** và **Tools → Automation → Disable AUTOMATION_ENABLED**.
+2. Xoá 2 package (Package Manager → Remove, hoặc xoá 2 dòng trong `Packages/manifest.json`).
+3. Xoá `Assets/PerfKit/`, `Assets/Automation/` nếu không dùng nữa. Lời gọi `PerfKit.*` trong code game phải xoá hoặc
+   giữ lại package (chỉ phần Facade, không bật cờ) để vẫn compile.
+
+---
+
+## 2. Dùng PerfKit Web
+
+Giao diện web chạy trên **localhost**, mở bằng trình duyệt: xem thiết bị adb, pull session, tạo report, so sánh 2
+session, xem memory snapshot, cài đặt, panel Claude. Một file chạy duy nhất, không cần cài .NET, Node hay internet.
+
+### Lấy bản chạy
+
+- Tải file zip `perfkit-web-<version>-<rid>.zip` (`win-x64`, `osx-arm64`, `osx-x64`) và giải nén. Giữ thư mục
+  `SnapshotReader~` cạnh file chạy (dùng để xuất memory snapshot).
+- Hoặc tự build (cần .NET SDK 10), từ thư mục `Cli~`:
+
+  ```powershell
+  ./tools/publish-web.ps1 -Version 1.0.0
+  ```
+
+  macOS/Linux: `./tools/publish-web.sh`. Kết quả ở `Cli~/dist/<rid>/perfkit-web(.exe)` và zip ở `Cli~/dist/`. Script
+  **xoá cả `Cli~/dist/`** trước khi build (kể cả bản Desktop).
+- Chạy nhanh từ mã nguồn khi phát triển: `dotnet run --project Cli~/src/PerfKit.Web`.
+
+Lần đầu trên macOS: `chmod +x perfkit-web`, rồi `xattr -d com.apple.quarantine perfkit-web` (hoặc chuột phải →
+**Open**), sau đó chạy `./perfkit-web` trong Terminal.
+
+### Yêu cầu trên máy tính
+
+- `adb` (tự dò trong PATH, `ANDROID_HOME`, SDK của Unity Hub; hoặc chỉ đường dẫn trong Cài đặt).
+- Unity **6000.0.66f2** nếu muốn xuất memory snapshot (`.snap`).
+- Claude Code nếu dùng panel Claude.
+
+### Chạy
+
+```powershell
+perfkit-web.exe
+```
+
+Tuỳ chọn: `--port <số>` (mặc định **7720**, bận thì tự lấy cổng kế tiếp), `--no-browser` (chỉ in link),
+`--perf-data <thư mục>` (thư mục dữ liệu chỉ cho lần chạy này).
+
+Console in link dạng `http://localhost:7720/?t=<token>` và tự mở trình duyệt. Đóng tab không tắt server — mở lại link
+là thấy đúng trạng thái. Tắt bằng **Ctrl+C** trong console. Token đổi mỗi lần chạy, nên sau khi chạy lại phải mở link
+mới.
+
+### Lần đầu: trang Cài đặt
+
+| Mục | Ghi chú |
+|---|---|
+| Thư mục perf-data | Nơi lưu mọi session đã pull, report, snapshot |
+| Đường dẫn adb / Unity / claude | Để trống = tự dò. Bấm **Kiểm tra** để xác nhận |
+| Dự án SnapshotReader | Để trống = dùng bản `SnapshotReader~` đi kèm |
+| Tự động xuất snapshot memory | Sau khi pull, tự chuyển `.snap` sang dữ liệu đọc được |
+| Repo của game | Khai báo `gameId` → đường dẫn repo, để panel Claude đọc code game khi phân tích |
+
+Bấm **Lưu**. Các nút **Duyệt… / Chọn thư mục…** mở hộp chọn file của hệ điều hành trên chính máy đang chạy.
+
+### Quy trình hằng ngày
+
+1. **Thiết bị** — cắm USB (bật USB debugging). Máy hiện trong danh sách cùng các session chưa pull. Bấm
+   **Pull tất cả mới** hoặc chọn rồi **Pull đã chọn**; xong có thể **Xoá trên máy** cho đỡ đầy bộ nhớ. Muốn đo pin /
+   công suất thì bấm **Chuyển sang WiFi** rồi rút cáp (dữ liệu điện năng chỉ có khi máy chạy bằng pin).
+2. **Sessions** — danh sách session trong perf-data (hoặc **Chọn thư mục…** để mở thư mục khác). Chọn 1 session →
+   xem kết quả kiểm tra, bấm **Tạo report** rồi **Mở report** (file `report.html` trong thư mục session). Chọn đúng
+   2 session → so sánh.
+3. **So sánh** — chọn session trước / sau, xem chênh lệch, **Mở report** so sánh.
+4. **Memory** — chọn session có `.snap` (hoặc file `meta.json` / `.snap`), xem object native, persistent / DDOL,
+   asset trùng, leak giữa 2 snapshot. Nếu snapshot chưa được xuất, trang sẽ hỏi **Export snapshot trước**.
+5. **Panel Claude** — hỏi Claude phân tích session đang chọn (dùng skill `perfkit-analysis` đã copy khi Setup).
+
+### Bảo mật
+
+Server chỉ nghe `127.0.0.1` / `::1`, máy khác không truy cập được. Request không có cookie token bị từ chối (401),
+header `Host` phải là localhost đúng cổng. Chi tiết: `Cli~/src/PerfKit.Web/README.md`.
+
+---
+
+## 3. Tham chiếu
+
+```
+<repo>/
   com.bravestars.automation/       package khung command dùng chung (PerfKit và package khác), xem README trong đó
     Runtime/                       Bravestars.Automation — chỉ compile khi có AUTOMATION_ENABLED: command, registry, executor, command chung
     Editor/                        Bravestars.Automation.Editor — menu Tools/Automation, chặn build .aab
     Editor/CodeGen/                Bravestars.Automation.Editor.CodeGen — codegen registry command (chỉ khi có cờ)
     Tests/Editor/                  test EditMode (cần AUTOMATION_ENABLED)
     Samples~/Templates/            template command cho agent
-  com.bravestars.perfkit/          package (CLI đi kèm cùng repo, không tách)
-    package.json
+  com.bravestars.perfkit/          package
     Runtime/Facade/                PerfKit.Facade   — luôn compile: PerfKit, PerfEvent, PerfKitConfig
       Shared/                      hợp đồng artifact, dùng chung nguồn với CLI (không dùng UnityEngine)
     Runtime/                       PerfKit.Runtime  — chỉ compile khi có PERFKIT_ENABLED + AUTOMATION_ENABLED
     Editor/                        PerfKit.Editor   — menu, chặn build .aab
-    Tests/Editor/                  test EditMode (cần PERFKIT_ENABLED)
     Editor/Automation/             PerfKit.Editor.Automation — codegen registry scenario/event (chỉ khi có cờ)
+    Tests/Editor/                  test EditMode (cần PERFKIT_ENABLED)
     Samples~/Budget/               perfkit.budget.json mẫu
     Samples~/Templates/            template scenario/event cho agent
     Samples~/Skill/                skill perfkit-analysis + perfkit-authoring cho agent
-  Cli~/                            CLI .NET 10 (Unity bỏ qua thư mục có "~")
+  Cli~/                            .NET 10 (Unity bỏ qua thư mục có "~")
+    src/PerfKit.Core/              lõi dùng chung: adb, phân tích, report, so sánh, snapshot
+    src/PerfKit.Web/               perfkit-web — giao diện web localhost
+    src/PerfKit.Desktop/           PerfKit Desktop (Avalonia)
     src/PerfKit.Cli/               perfkit.exe
-    tests/PerfKit.Cli.Tests/       xUnit: CLI + logic thuần của package
-    samples/sessions/              session mẫu để thử CLI không cần máy
+    tests/                         xUnit
+    tools/                         script publish Web/Desktop
+    samples/sessions/              session mẫu để thử không cần máy
+  SnapshotReader~/                 dự án Unity nhỏ dùng để xuất memory snapshot
 ```
 
 ## Bật/tắt
@@ -36,31 +199,6 @@ Assets/PerfToolKit/
 | Không có cờ | `PerfKit.Runtime` không compile; lời gọi `PerfKit.Mark/Raise/...` trong code game bị xoá lúc compile |
 | Có cờ | Tự tạo `[PerfKit]` (DontDestroyOnLoad) sau khi load scene đầu, không cần prefab |
 | Build `.aab` | **Luôn bị chặn** khi còn cờ: kiểm tra define trước build, và kiểm tra `PerfKit.Runtime.dll` sau khi compile script. Package Automation chặn tương tự với `AUTOMATION_ENABLED` / `Bravestars.Automation.dll` |
-
-## Setup lần đầu trong project
-
-1. Bật cờ (`Tools/PerfKit/Enable PERFKIT_ENABLED`), đợi compile.
-2. `Tools/PerfKit/Setup Project` — chạy luôn `Tools/Automation/Setup Project` (tạo `Assets/Automation/Commands` và
-   registry rỗng `Assets/Automation/Generated/AutomationGeneratedRegistry.cs`), tạo `Assets/PerfKit/` (Scenarios,
-   Events, Generated, Resources), registry rỗng, `perfkit.budget.json`, `PerfKitConfig.asset`, và copy 2 skill
-   `perfkit-analysis`, `perfkit-authoring` (kèm template của cả hai package) vào `.claude/skills/`. Chạy lại an toàn:
-   không ghi đè file đã có.
-   `Tools/PerfKit/Update Agent Skills` chỉ cập nhật skill.
-3. Chỉnh ngưỡng trong `Assets/PerfKit/perfkit.budget.json`.
-4. Build `.apk` (development build để có đủ counter, marker, snapshot, profiler; release build vẫn đo được frame
-   time/hitch/GC count/lỗi/freeze).
-5. Trên máy: nút **PK** góc trái trên (hoặc chạm 3 ngón) → **Bắt đầu đo** → chơi → **Kết thúc đo** → **Chia sẻ**.
-   Artifact ở `Android/data/<package>/files/PerfKit/<gameId>/<version>/<session>/`.
-
-Gọi từ code game (không cần `#if`, tuỳ chọn):
-
-```csharp
-using Bravestars.Perf;
-
-PerfKit.Mark("boss_spawn");
-PerfKit.Raise<LevelStartedEvent>(("level", 12));   // class LevelStartedEvent : PerfEvent {}  → id "level.started"
-PerfKit.StartMeasuring("level_12"); PerfKit.StopMeasuring();
-```
 
 ## Command, scenario, event của game
 
@@ -155,7 +293,7 @@ bật/tắt trong Play mode không sửa vào asset. Gỡ app sẽ xoá luôn fi
 Build (cần .NET SDK 10):
 
 ```bash
-cd Assets/PerfToolKit/Cli~
+cd Cli~
 dotnet test                                    # 69 test
 dotnet publish src/PerfKit.Cli -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o publish
 ```
