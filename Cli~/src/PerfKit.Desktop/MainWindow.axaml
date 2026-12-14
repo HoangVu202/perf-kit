@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:PerfKit.App.ViewModels"
+        xmlns:dvm="using:PerfKit.Desktop.ViewModels"
+        xmlns:v="using:PerfKit.Desktop.Views"
+        x:Class="PerfKit.Desktop.MainWindow"
+        x:DataType="dvm:MainViewModel"
+        Title="PerfKit Desktop" Width="1100" Height="720" MinWidth="800" MinHeight="500">
+  <Grid ColumnDefinitions="200,*,Auto">
+    <ListBox Grid.Column="0" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Margin="8">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="dvm:NavItem">
+          <TextBlock Text="{Binding Title}" FontSize="15" Margin="4,6" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <ContentControl Grid.Column="1" Content="{Binding Selected.Page}" />
+    <Border Grid.Column="2" Width="420" IsVisible="{Binding Claude.IsOpen}" BorderThickness="1,0,0,0" BorderBrush="#33808080">
+      <v:ClaudePanel DataContext="{Binding Claude}" />
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,180 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PerfKit.App.ViewModels"
+             xmlns:dvm="using:PerfKit.Desktop.ViewModels"
+             xmlns:c="using:PerfKit.Cli.Snapshot"
+             x:Class="PerfKit.Desktop.Views.MemoryPage"
+             x:DataType="vm:MemoryViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" Margin="16" RowSpacing="8">
+    <TextBlock Text="Memory" FontSize="22" FontWeight="SemiBold" />
+
+    <StackPanel Grid.Row="1" Spacing="6">
+      <WrapPanel>
+        <Button Content="Chọn session…" Click="OnPickSession" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+        <Button Content="Phân tích bằng Claude" Click="OnAskClaude" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+        <TextBlock Text="Snapshot:" VerticalAlignment="Center" Margin="0,0,6,6" />
+        <ComboBox ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}"
+                  IsEnabled="{Binding CanAct}" MinWidth="320" Margin="0,0,8,6">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="c:SnapshotEntry">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </WrapPanel>
+      <TextBlock Text="{Binding SessionText}" TextWrapping="Wrap" Opacity="0.7" />
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Busy}">
+        <ProgressBar IsIndeterminate="True" Width="120" />
+        <TextBlock Text="{Binding Progress}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Content="Huỷ" Click="OnCancel" />
+      </StackPanel>
+      <Border IsVisible="{Binding ShowExport}" Padding="12" CornerRadius="4" Background="#33FFAA00">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ExportText}" TextWrapping="Wrap" />
+          <Button Content="Xuất snapshot" Click="OnExport" IsEnabled="{Binding CanAct}" HorizontalAlignment="Left" />
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="#E5484D" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <WrapPanel Grid.Row="2">
+      <StackPanel Margin="0,0,24,0"><TextBlock Text="{Binding ResidentLabel}" Opacity="0.7" /><TextBlock Text="{Binding ResidentText}" FontWeight="Bold" FontSize="16" /></StackPanel>
+      <StackPanel Margin="0,0,24,0" ToolTip.Tip="{Binding AllocatedNote}"><TextBlock Text="{Binding AllocatedLabel}" Opacity="0.7" /><TextBlock Text="{Binding AllocatedText}" FontWeight="SemiBold" /></StackPanel>
+      <StackPanel Margin="0,0,24,0"><TextBlock Text="Native" Opacity="0.7" /><TextBlock Text="{Binding NativeText}" FontWeight="SemiBold" /></StackPanel>
+      <StackPanel Margin="0,0,24,0"><TextBlock Text="Managed" Opacity="0.7" /><TextBlock Text="{Binding ManagedText}" FontWeight="SemiBold" /></StackPanel>
+      <StackPanel Margin="0,0,24,0"><TextBlock Text="Graphics" Opacity="0.7" /><TextBlock Text="{Binding GraphicsText}" FontWeight="SemiBold" /></StackPanel>
+      <StackPanel Margin="0,0,24,0"><TextBlock Text="Untracked" Opacity="0.7" /><TextBlock Text="{Binding UntrackedText}" FontWeight="SemiBold" /></StackPanel>
+      <TextBlock Text="{Binding AllocatedNote}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" MaxWidth="900" Margin="0,4,0,0" />
+    </WrapPanel>
+
+    <Border Grid.Row="3" IsVisible="{Binding HasWarnings}" Padding="10" CornerRadius="4" Background="#2236A3FF">
+      <TextBlock Text="{Binding WarningsText}" TextWrapping="Wrap" />
+    </Border>
+
+    <TextBlock Grid.Row="4" Text="Object đánh dấu (PerfKit) do chính PerfKit tạo ra (ví dụ buffer chụp màn hình), không phải của game."
+               Opacity="0.6" TextWrapping="Wrap" />
+
+    <TabControl Grid.Row="5">
+      <TabItem Header="Object native">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="6" Margin="0,8,0,0">
+          <WrapPanel>
+            <TextBlock Text="Loại:" VerticalAlignment="Center" Margin="0,0,6,6" />
+            <ComboBox ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}" IsEnabled="{Binding CanAct}" MinWidth="200" Margin="0,0,12,6" />
+            <TextBlock Text="Tên:" VerticalAlignment="Center" Margin="0,0,6,6" />
+            <TextBox Text="{Binding NameFilter}" IsEnabled="{Binding CanAct}" Watermark="Lọc theo tên…" MinWidth="260" Margin="0,0,12,6" />
+            <TextBlock Text="{Binding RowsSummary}" VerticalAlignment="Center" Margin="0,0,0,6" Opacity="0.7" />
+          </WrapPanel>
+          <Grid Grid.Row="1" ColumnDefinitions="170,*,100,150" Margin="12,0,12,0">
+            <TextBlock Text="Loại" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="Tên" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="Kích thước" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="Persistent / DDOL" FontWeight="SemiBold" />
+          </Grid>
+          <ListBox Grid.Row="2" ItemsSource="{Binding Rows}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="c:MemoryRow">
+                <Grid ColumnDefinitions="170,*,100,150">
+                  <TextBlock Text="{Binding Type}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" Opacity="{Binding IsPerfKit, Converter={x:Static dvm:Converters.MutedOpacity}}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Size}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Flags}" Opacity="0.7" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Trùng">
+        <Grid RowDefinitions="Auto,*" Margin="0,8,0,0">
+          <Grid ColumnDefinitions="170,*,60,100,110" Margin="12,0,12,0">
+            <TextBlock Text="Loại" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="Tên" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="SL" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="Mỗi cái" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="4" Text="Lãng phí" FontWeight="SemiBold" />
+          </Grid>
+          <ListBox Grid.Row="1" ItemsSource="{Binding Duplicates}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:DuplicateRow">
+                <Grid ColumnDefinitions="170,*,60,100,110">
+                  <TextBlock Text="{Binding Type}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Count}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Each}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Wasted}" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Lỗi cấu hình">
+        <Grid RowDefinitions="Auto,Auto,*" Margin="0,8,0,0" RowSpacing="6">
+          <TextBlock Text="{Binding FindingsMessage}" IsVisible="{Binding HasFindingsMessage}" TextWrapping="Wrap" />
+          <Grid Grid.Row="1" ColumnDefinitions="150,110,200,90,*" Margin="12,0,12,0">
+            <TextBlock Text="Lỗi" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="Loại" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="Tên" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="Kích thước" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="4" Text="Đường dẫn / chi tiết" FontWeight="SemiBold" />
+          </Grid>
+          <ListBox Grid.Row="2" ItemsSource="{Binding Findings}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:FindingRow">
+                <Grid ColumnDefinitions="150,110,200,90,*">
+                  <TextBlock Text="{Binding Kind}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding Type}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="3" Text="{Binding Size}" />
+                  <StackPanel Grid.Column="4">
+                    <TextBlock Text="{Binding Paths}" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Detail}" Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Flags}" Foreground="#E5A000" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="Leak">
+        <Grid RowDefinitions="Auto,Auto,*,Auto,*" Margin="0,8,0,0" RowSpacing="6">
+          <TextBlock Text="{Binding LeakMessage}" IsVisible="{Binding HasLeakMessage}" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="1" Text="{Binding LeakSummary}" IsVisible="{Binding HasLeakData}" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <ListBox Grid.Row="2" ItemsSource="{Binding Changes}" IsVisible="{Binding HasLeakData}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="c:DeltaRow">
+                <Grid ColumnDefinitions="60,150,*,90,150,70">
+                  <TextBlock Text="{Binding Kind}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Type}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="3" Text="{Binding DeltaText}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Sizes}" Opacity="0.7" />
+                  <TextBlock Grid.Column="5" Text="{Binding Counts}" Opacity="0.7" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Grid.Row="3" Text="Nghi leak (tăng qua các snapshot)" FontWeight="SemiBold" IsVisible="{Binding HasLeakData}" />
+          <ListBox Grid.Row="4" ItemsSource="{Binding Suspects}" IsVisible="{Binding HasLeakData}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:SuspectRow">
+                <Grid ColumnDefinitions="150,*,150,150,*">
+                  <TextBlock Text="{Binding Type}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="1" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Kind}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Counts}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Sizes}" TextTrimming="CharacterEllipsis" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

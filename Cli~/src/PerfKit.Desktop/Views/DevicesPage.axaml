@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PerfKit.App.ViewModels"
+             x:Class="PerfKit.Desktop.Views.DevicesPage"
+             x:DataType="vm:DevicesViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="16" RowSpacing="8">
+    <TextBlock Text="Thiết bị" FontSize="22" FontWeight="SemiBold" />
+
+    <Border Grid.Row="1" IsVisible="{Binding AdbMissing}" Padding="12" CornerRadius="4" Background="#33FFAA00">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding AdbMessage}" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Content="Mở Settings" Click="OnOpenSettings" />
+          <Button Content="Thử lại" Click="OnRetry" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <StackPanel Grid.Row="2" IsVisible="{Binding AdbOk}" Spacing="6">
+      <TextBlock Text="Máy Android đang kết nối" FontWeight="SemiBold" />
+      <ListBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedDevice}" MaxHeight="180">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:DeviceRow">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding Display}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding HostStatus}" IsVisible="{Binding HasHostStatus}" FontSize="12" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                <Button Content="Chuyển sang WiFi" Click="OnSwitchToWifi" IsVisible="{Binding CanSwitchToWifi}" />
+                <Button Content="Ngắt" Click="OnDisconnectWifi" IsVisible="{Binding CanDisconnect}" />
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock Text="Chưa thấy máy nào. Cắm cáp USB và bật USB debugging, hoặc kết nối qua WiFi bên dưới." IsVisible="{Binding NoDevices}" Opacity="0.7" />
+
+      <Expander Header="Kết nối qua WiFi" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="8">
+          <TextBlock TextWrapping="Wrap" Opacity="0.7"
+                     Text="Cách 1 (mọi Android): cắm USB, bấm &quot;Chuyển sang WiFi&quot; ở dòng máy phía trên, xong có thể rút cáp. Cách 2 (Android 11+): trên điện thoại vào Tuỳ chọn nhà phát triển → Gỡ lỗi không dây → Ghép đôi thiết bị bằng mã ghép nối, nhập IP:port và mã ở dưới, rồi kết nối bằng IP:port của Gỡ lỗi không dây. PC và điện thoại phải cùng mạng." />
+          <Grid ColumnDefinitions="Auto,*,Auto,110,Auto" ColumnSpacing="8">
+            <TextBlock Text="IP:port ghép đôi" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Text="{Binding PairEndpoint}" Watermark="192.168.1.23:37123" />
+            <TextBlock Grid.Column="2" Text="Mã ghép đôi" VerticalAlignment="Center" />
+            <TextBox Grid.Column="3" Text="{Binding PairCode}" Watermark="123456" MaxLength="6" />
+            <Button Grid.Column="4" Content="Ghép đôi" Click="OnPair" IsEnabled="{Binding CanAct}" />
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Text="IP:port kết nối" VerticalAlignment="Center" />
+            <TextBox Grid.Column="1" Text="{Binding ConnectEndpoint}" Watermark="192.168.1.23:5555" />
+            <Button Grid.Column="2" Content="Kết nối" Click="OnConnect" IsEnabled="{Binding CanAct}" />
+          </Grid>
+          <CheckBox IsChecked="{Binding AutoReconnectWifi}" Content="Tự kết nối lại máy đã kết nối khi mở app" />
+          <TextBlock Text="{Binding RememberedWifiText}" IsVisible="{Binding HasRememberedWifi}" Opacity="0.7" TextWrapping="Wrap" />
+          <Button Content="Kết nối lại máy WiFi" Click="OnReconnect" IsVisible="{Binding HasRememberedWifi}" IsEnabled="{Binding CanAct}" />
+          <Expander Header="Chi tiết adb" IsVisible="{Binding HasWifiDetails}" HorizontalAlignment="Stretch">
+            <SelectableTextBlock Text="{Binding WifiDetails}" TextWrapping="Wrap" FontFamily="Consolas,Menlo,monospace" />
+          </Expander>
+        </StackPanel>
+      </Expander>
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" IsVisible="{Binding AdbOk}" Spacing="8">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+        <TextBlock Text="Package ID" VerticalAlignment="Center" />
+        <TextBox Grid.Column="1" Text="{Binding PackageId}" Watermark="com.company.game" />
+        <Button Grid.Column="2" Content="Liệt kê session" Click="OnList" IsEnabled="{Binding CanAct}" />
+        <Button Grid.Column="3" Content="Pull đã chọn" Click="OnPullSelected" IsEnabled="{Binding CanAct}" />
+        <Button Grid.Column="4" Content="Pull tất cả mới" Click="OnPullAll" IsEnabled="{Binding CanAct}" />
+      </Grid>
+      <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+        <TextBlock Text="Dọn máy test:" VerticalAlignment="Center" Opacity="0.7" />
+        <Button Content="Xoá trên máy (đã chọn)" Click="OnDeleteSelected" IsEnabled="{Binding CanAct}" />
+        <Button Content="Xoá trên máy tất cả đã pull" Click="OnDeleteAllPulled" IsEnabled="{Binding CanAct}" />
+      </StackPanel>
+      <Border IsVisible="{Binding HasPendingDelete}" Padding="12" CornerRadius="4" Background="#33E5484D">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding PendingDeleteText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Xoá trên máy" Click="OnConfirmDelete" Background="#E5484D" Foreground="White" />
+            <Button Content="Thôi" Click="OnCancelDelete" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+
+    <StackPanel Grid.Row="4" Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Busy}">
+        <ProgressBar IsIndeterminate="True" Width="120" />
+        <TextBlock Text="{Binding Progress}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Content="Huỷ" Click="OnCancel" />
+      </StackPanel>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="#E5484D" TextWrapping="Wrap" />
+    </StackPanel>
+
+    <ScrollViewer Grid.Row="5" IsVisible="{Binding AdbOk}">
+      <StackPanel Spacing="4">
+        <ItemsControl ItemsSource="{Binding Sessions}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SessionRow">
+              <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="12">
+                <CheckBox IsChecked="{Binding IsSelected}" />
+                <TextBlock Grid.Column="1" Text="{Binding RelativePath}" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="2" Text="{Binding LocalText}" VerticalAlignment="Center" Foreground="#30A46C" />
+                <TextBlock Grid.Column="3" Text="{Binding Check}" VerticalAlignment="Center" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="Kết quả kiểm tra sau khi pull" FontWeight="SemiBold" Margin="0,8,0,0" IsVisible="{Binding HasChecks}" />
+        <ItemsControl ItemsSource="{Binding Checks}" />
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

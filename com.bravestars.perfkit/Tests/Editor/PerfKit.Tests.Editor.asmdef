@@ -1,0 +1,28 @@
+{
+    "name": "PerfKit.Tests.Editor",
+    "rootNamespace": "Bravestars.Perf.Tests",
+    "references": [
+        "PerfKit.Facade",
+        "Bravestars.Automation",
+        "PerfKit.Runtime",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "PERFKIT_ENABLED",
+        "AUTOMATION_ENABLED"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

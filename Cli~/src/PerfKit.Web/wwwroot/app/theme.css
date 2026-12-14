@@ -1,0 +1,53 @@
+/* PerfKit design tokens. Dark by default; :root[data-theme=light] is toggled from the status bar (main.js). */
+:root {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --surface-2: #162238;
+    --border: rgba(255, 255, 255, .06);
+    --border-strong: rgba(255, 255, 255, .12);
+    --text: #e6edf7;
+    --muted: #8a97ab;
+    --accent-teal: #2dd4bf;
+    --accent-blue: #60a5fa;
+    --accent-violet: #a78bfa;
+    --accent-amber: #fbbf24;
+    --danger: #f87171;
+    --ok: #34d399;
+    --radius: 12px;
+
+    --radius-sm: 8px;
+    --hover: rgba(255, 255, 255, .04);
+    --selected: rgba(96, 165, 250, .12);
+    --shadow: 0 12px 40px rgba(0, 0, 0, .45);
+    --grid: rgba(255, 255, 255, .06);
+    --overlay: rgba(3, 7, 15, .6);
+
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    color-scheme: dark;
+}
+
+:root[data-theme=light] {
+    --bg: #f3f5f9;
+    --surface: #ffffff;
+    --surface-2: #eef2f8;
+    --border: rgba(15, 23, 42, .08);
+    --border-strong: rgba(15, 23, 42, .16);
+    --text: #0f172a;
+    --muted: #5b6678;
+    --accent-teal: #0d9488;
+    --accent-blue: #2563eb;
+    --accent-violet: #7c3aed;
+    --accent-amber: #b45309;
+    --danger: #dc2626;
+    --ok: #059669;
+
+    --hover: rgba(15, 23, 42, .04);
+    --selected: rgba(37, 99, 235, .10);
+    --shadow: 0 12px 40px rgba(15, 23, 42, .18);
+    --grid: rgba(15, 23, 42, .08);
+    --overlay: rgba(15, 23, 42, .35);
+
+    color-scheme: light;
+}

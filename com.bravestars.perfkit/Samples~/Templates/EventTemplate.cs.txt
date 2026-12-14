@@ -1,0 +1,14 @@
+#if PERFKIT_ENABLED
+// Assets/PerfKit/Events/<Name>Event.cs — id derived from the class name: LevelStartedEvent → "level.started".
+using Bravestars.Perf;
+
+namespace PerfKit.Game
+{
+    [PerfEventInfo(DisplayName = "__Display name__", Source = "__command id that raises it, or game code__")]
+    public sealed class __Name__Event : PerfEvent
+    {
+        // Override only when the derived id is not what you want:
+        // public override string Id => "level.started";
+    }
+}
+#endif

@@ -1,0 +1,8 @@
+{
+  "name": "com.bravestars.automation",
+  "version": "0.1.0",
+  "displayName": "Automation",
+  "description": "Command framework for driving a game from tools: commands with typed parameters, a registry (reflection in the Editor, generated code in players), a runner with timeouts and cancellation. Used by PerfKit and other packages. Enabled only with the AUTOMATION_ENABLED scripting define.",
+  "unity": "2022.3",
+  "author": { "name": "Bravestars" }
+}

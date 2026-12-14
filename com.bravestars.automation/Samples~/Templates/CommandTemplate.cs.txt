@@ -1,0 +1,43 @@
+#if AUTOMATION_ENABLED
+// Assets/Automation/Commands/<Domain><Verb>Command.cs — game-specific automation command (Automation package,
+// used by PerfKit scenarios and any other tool).
+// Rules: Execute ends only when the target state is REALLY reached; never throw (ctx.Fail); every wait has a timeout.
+using System.Collections;
+using Bravestars.Automation;
+
+namespace Automation.Game
+{
+    public sealed class __Name__Command : AutomationCommand
+    {
+        public override string Id => "__domain__.__verb__";                 // lower case, "<domain>.<verb>"
+        public override string Description => "__What it does__. Done when __completion condition__.";
+        public override float DefaultTimeout => 30f;
+        public override CommandParam[] Parameters => new[]
+        {
+            CommandParam.Int("level", "Level number", 1),                     // Int/Float/String/Bool, with or without default
+        };
+
+        public override IEnumerator Execute(CommandContext ctx)
+        {
+            var level = ctx.Arg<int>("level");
+            if (ctx.Failed)
+                yield break;
+
+            // 1. Preconditions: fail with a clear reason instead of running into a timeout.
+            // if (GameManager.Instance == null) { ctx.Fail("GameManager missing"); yield break; }
+
+            // 2. Call the game the same way the UI does.
+            // GameManager.Instance.StartLevel(level);
+
+            // 3. Wait for the real completion flag (never return right after the call).
+            yield return ctx.WaitUntil(() => /* GameManager.Instance.IsLevelReady */ true, 20f, "level " + level + " ready");
+
+            // No completion flag found? Wait a fixed number of frames and SAY SO in Description:
+            // yield return ctx.WaitFrames(30);
+
+            // Commands do not raise PerfKit events themselves: the game's listener (Assets/PerfKit/Listeners) does,
+            // so manual play and scenarios produce the same events.
+        }
+    }
+}
+#endif

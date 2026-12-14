@@ -1,0 +1,42 @@
+#if PERFKIT_ENABLED
+// Assets/PerfKit/Scenarios/<Name>Scenario.cs — a loop of steps measured as segments in steps.json.
+using System.Collections;
+using Bravestars.Perf;
+
+namespace PerfKit.Game
+{
+    public sealed class __Name__Scenario : PerfScenario
+    {
+        public override string Id => "__snake_case_id__";
+        public override string DisplayName => "__Tên hiển thị__";
+        public override string Description => "__Vào đâu, làm gì, quay về đâu; lặp lại__";
+
+        public override ScenarioOptions Options => new ScenarioOptions
+        {
+            DefaultDurationSeconds = 600,
+            WarmupSeconds = 5f,
+            SettleFramesAtLoopEnd = 30,
+            SnapshotEveryLoops = 0,                     // e.g. 10 to take a memory snapshot every 10 loops
+            OnStepFailed = FailPolicy.SkipLoop,
+            RecoveryCommand = "__game.return_to_home__", // brings the game back to the loop start state, or null
+            RequiredCommands = new[] { "__game.boot_to_home__", "__level.start__", "__level.exit__" },
+        };
+
+        public override IEnumerator Run(ScenarioContext c)
+        {
+            // Setup (loop -1). A failure here aborts the run.
+            yield return c.Step("boot", c.Run("__game.boot_to_home__"));
+            yield return c.Warmup();
+
+            while (c.ShouldContinue)
+            {
+                yield return c.Step("enter_level", c.Run("__level.start__", ("level", 3)));
+                yield return c.Step("play", c.Run("app.wait", ("seconds", 20f)));
+                yield return c.Step("exit_level", c.Run("__level.exit__"));
+                // Memory is recorded here: always the SAME game state (e.g. back on Home) or the leak curve is meaningless.
+                yield return c.EndOfLoop();
+            }
+        }
+    }
+}
+#endif

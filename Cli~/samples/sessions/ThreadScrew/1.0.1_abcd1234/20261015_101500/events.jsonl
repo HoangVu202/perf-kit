@@ -1,0 +1,5 @@
+{"t":10.7028,"frame":700,"type":"builtin","id":"hitch.detected","dt_ms":120,"median_ms":16.7,"top1":"Loading.UpdatePreloading","top1_ms":80.5,"top2":"BehaviourUpdate","top2_ms":20.1}
+{"t":31.085801,"frame":1899,"type":"builtin","id":"scene.loaded","scene":"Gameplay"}
+{"t":31.205801,"frame":1900,"type":"builtin","id":"hitch.detected","dt_ms":120,"median_ms":16.7,"top1":"Loading.UpdatePreloading","top1_ms":80.5,"top2":"BehaviourUpdate","top2_ms":20.1}
+{"t":51.708702,"frame":3100,"type":"builtin","id":"hitch.detected","dt_ms":120,"median_ms":16.7,"top1":"Loading.UpdatePreloading","top1_ms":80.5,"top2":"BehaviourUpdate","top2_ms":20.1}
+{"t":5,"frame":400,"type":"mark","id":"mark","label":"boss"}

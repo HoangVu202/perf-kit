@@ -1,0 +1,37 @@
+{
+  // perfkit.budget.json — limits checked by `perfkit analyze --budget`. Comments and trailing commas are allowed.
+  // A limit is a number, or an object keyed by device tier (plus an optional "default").
+  // A metric the session does not have (module off, no scenario) is "skipped" with a reason, never failed.
+  "schemaVersion": 1,
+
+  // Matched in order against meta.json device.model; '*' and '?' are wildcards, case-insensitive.
+  "deviceTiers": {
+    "low": ["SM-A0*", "SM-A1*", "Redmi 9*", "Redmi A*"],
+    "mid": ["*"]
+  },
+
+  // Supported (all "<=" except minAvgFps ">="):
+  //   frames:    p50FrameMs, p95FrameMs, p99FrameMs, maxFrameMs, minAvgFps, hitchesPerMinute
+  //   gc/memory: gcCollectionsPerMinute, gcAllocKBPerFrame, managedHeapPeakMB, managedHeapGrowthMB,
+  //              systemUsedPeakMB, systemUsedGrowthMB
+  //   render:    drawCallsAvg, trianglesAvg
+  //   scenario:  memoryGrowthMBPer10Loops, managedGrowthMBPer10Loops (slope of end-of-loop memory, >= 3 loops),
+  //              failedSteps
+  //   stability: errorsDistinct (error watcher on), freezes (ANR watchdog on)
+  "global": {
+    "p95FrameMs":       { "low": 40, "mid": 25 },
+    "hitchesPerMinute": { "low": 6,  "mid": 3 },
+    "minAvgFps":        { "low": 28, "mid": 55 },
+    "managedHeapGrowthMB": 20,
+    "memoryGrowthMBPer10Loops": 10,
+    "errorsDistinct": 0,
+    "freezes": 0,
+    "failedSteps": 0
+  },
+
+  // "scenarioId/stepName" or "stepName". The worst value over all loops of the step is checked.
+  // Supported: p95FrameMs, p99FrameMs, maxFrameMs, minAvgFps, hitches, gcAllocKBPerFrame, durationSeconds.
+  "steps": {
+    // "level_soak/load_level": { "durationSeconds": { "low": 4, "mid": 2 }, "maxFrameMs": 250 }
+  }
+}

@@ -1,0 +1,4 @@
+{"kind":"error","t":12.5,"hash":"a1","type":"Exception","message":"NullReferenceException: Object reference not set\nsecond line","stack":"WinPopup.Show () (at Assets/WinPopup.cs:42)\nLevel.End ()"}
+{"kind":"error","t":20,"hash":"b2","type":"Error","message":"Missing sprite icon_7"}
+{"kind":"count","hash":"a1","count":7,"firstT":12.5,"lastT":50}
+{"kind":"count","hash":"b2","count":1,"firstT":20,"lastT":20}

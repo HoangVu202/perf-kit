@@ -1,0 +1,25 @@
+{
+    "name": "PerfKit.Editor.Automation",
+    "rootNamespace": "Bravestars.Perf.Editor",
+    "references": [
+        "PerfKit.Facade",
+        "Bravestars.Automation",
+        "PerfKit.Runtime",
+        "PerfKit.Editor",
+        "Bravestars.Automation.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "PERFKIT_ENABLED",
+        "AUTOMATION_ENABLED"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

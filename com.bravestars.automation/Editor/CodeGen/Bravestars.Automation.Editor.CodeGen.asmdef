@@ -1,0 +1,21 @@
+{
+    "name": "Bravestars.Automation.Editor.CodeGen",
+    "rootNamespace": "Bravestars.Automation.Editor",
+    "references": [
+        "Bravestars.Automation",
+        "Bravestars.Automation.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "AUTOMATION_ENABLED"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

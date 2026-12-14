@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PerfKit.App.ViewModels"
+             xmlns:dvm="using:PerfKit.Desktop.ViewModels"
+             xmlns:c="using:PerfKit.Cli.Compare"
+             x:Class="PerfKit.Desktop.Views.ComparePage"
+             x:DataType="vm:CompareViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="10">
+      <TextBlock Text="So sánh" FontSize="22" FontWeight="SemiBold" />
+
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6" ColumnSpacing="8">
+        <TextBlock Text="Trước (baseline):" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding BaselineText}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.8" />
+        <Button Grid.Column="2" Content="Chọn…" Click="OnPickBaseline" IsEnabled="{Binding CanAct}" />
+        <TextBlock Grid.Row="1" Text="Sau (current):" VerticalAlignment="Center" />
+        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentText}" TextWrapping="Wrap" VerticalAlignment="Center" Opacity="0.8" />
+        <Button Grid.Row="1" Grid.Column="2" Content="Chọn…" Click="OnPickCurrent" IsEnabled="{Binding CanAct}" />
+      </Grid>
+
+      <WrapPanel>
+        <Button Content="Đổi chiều" Click="OnSwap" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+        <Button Content="So sánh" Click="OnCompare" IsEnabled="{Binding CanCompare}" Margin="0,0,8,6" />
+        <Button Content="Phân tích bằng Claude" Click="OnAskClaude" IsEnabled="{Binding CanCompare}" Margin="0,0,8,6" />
+        <Button Content="Tạo report so sánh" Click="OnGenerate" IsEnabled="{Binding CanReport}" Margin="0,0,8,6" />
+        <Button Content="Mở report" Click="OnOpenReport" IsVisible="{Binding CanOpenReport}" Margin="0,0,8,6" />
+      </WrapPanel>
+
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Busy}">
+        <ProgressBar IsIndeterminate="True" Width="120" />
+        <TextBlock Text="{Binding Progress}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Content="Huỷ" Click="OnCancel" IsEnabled="{Binding CanCancel}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="#E5484D" TextWrapping="Wrap" />
+      <TextBlock Text="Chọn hai session (Trước / Sau), hoặc chọn 2 session ở trang Sessions rồi bấm So sánh." IsVisible="{Binding !HasResult}" Opacity="0.6" TextWrapping="Wrap" />
+
+      <Border IsVisible="{Binding IsBlocked}" Padding="12" CornerRadius="4" Background="#44E5484D">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding BannerText}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding BannerMessages}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border IsVisible="{Binding IsCaution}" Padding="12" CornerRadius="4" Background="#44E5A000">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding BannerText}" FontWeight="SemiBold" />
+          <ItemsControl ItemsSource="{Binding BannerMessages}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" TextWrapping="Wrap" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="So sánh được" IsVisible="{Binding IsComparable}" Foreground="#2EA043" />
+
+      <ItemsControl ItemsSource="{Binding Sections}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="c:CompareSection">
+            <StackPanel Spacing="4" Margin="0,8,0,0">
+              <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" />
+              <Grid ColumnDefinitions="*,110,110,170" Margin="4,0">
+                <TextBlock Text="Chỉ số" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="Trước" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="2" Text="Sau" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="3" Text="Chênh lệch" FontWeight="SemiBold" />
+              </Grid>
+              <ItemsControl ItemsSource="{Binding Rows}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="c:CompareRow">
+                    <Grid ColumnDefinitions="*,110,110,170" Margin="4,2">
+                      <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                      <TextBlock Grid.Column="1" Text="{Binding Before}" />
+                      <TextBlock Grid.Column="2" Text="{Binding After}" />
+                      <TextBlock Grid.Column="3" Text="{Binding Delta}" Foreground="{Binding Colour, Converter={x:Static dvm:Converters.CompareBrush}}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <StackPanel Spacing="4" Margin="0,8,0,0" IsVisible="{Binding HasResult}">
+        <TextBlock Text="Memory (snapshot cuối mỗi bên)" FontSize="16" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding MemoryMessage}" IsVisible="{Binding HasMemoryMessage}" TextWrapping="Wrap" Opacity="0.8" />
+        <StackPanel Spacing="2" IsVisible="{Binding HasMemoryTotals}">
+          <Grid ColumnDefinitions="*,110,110,170" Margin="4,0">
+            <TextBlock Text="Tổng" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="Trước" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="Sau" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="3" Text="Chênh lệch" FontWeight="SemiBold" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding MemoryTotals}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="c:CompareRow">
+                <Grid ColumnDefinitions="*,110,110,170" Margin="4,2">
+                  <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Column="1" Text="{Binding Before}" />
+                  <TextBlock Grid.Column="2" Text="{Binding After}" />
+                  <TextBlock Grid.Column="3" Text="{Binding Delta}" Foreground="{Binding Colour, Converter={x:Static dvm:Converters.CompareBrush}}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{Binding AllocatedNote}" Opacity="0.6" FontSize="11" TextWrapping="Wrap" Margin="4,2,4,6" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding MemoryRows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="c:MemoryDiffRow">
+              <Grid ColumnDefinitions="60,150,*,90,150,70" Margin="4,2">
+                <TextBlock Text="{Binding Kind}" />
+                <TextBlock Grid.Column="1" Text="{Binding Type}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Grid.Column="2" Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" Opacity="{Binding IsPerfKit, Converter={x:Static dvm:Converters.MutedOpacity}}" />
+                <TextBlock Grid.Column="3" Text="{Binding Delta}" />
+                <TextBlock Grid.Column="4" Text="{Binding Sizes}" Opacity="0.7" />
+                <TextBlock Grid.Column="5" Text="{Binding Counts}" Opacity="0.7" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

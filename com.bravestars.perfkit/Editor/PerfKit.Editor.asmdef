@@ -1,0 +1,19 @@
+{
+    "name": "PerfKit.Editor",
+    "rootNamespace": "Bravestars.Perf.Editor",
+    "references": [
+        "PerfKit.Facade",
+        "Bravestars.Automation.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

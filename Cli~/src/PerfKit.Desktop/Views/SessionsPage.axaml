@@ -1,0 +1,86 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PerfKit.App.ViewModels"
+             x:Class="PerfKit.Desktop.Views.SessionsPage"
+             x:DataType="vm:SessionsViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" Margin="16" RowSpacing="8">
+    <TextBlock Text="Sessions" FontSize="22" FontWeight="SemiBold" />
+
+    <WrapPanel Grid.Row="1">
+      <Button Content="Làm mới" Click="OnRefresh" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+      <Button Content="Chọn thư mục…" Click="OnPickFolder" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+      <Button Content="Chọn file…" Click="OnPickFile" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+      <Button Content="Tạo report" Click="OnGenerate" IsEnabled="{Binding CanAct}" Margin="0,0,8,6" />
+      <Button Content="Mở report" Click="OnOpenReport" IsEnabled="{Binding CanOpenReport}" Margin="0,0,8,6" />
+      <Button Content="Mở thư mục" Click="OnOpenFolder" IsEnabled="{Binding HasTarget}" Margin="0,0,8,6" />
+      <Button Content="So sánh" Click="OnCompare" IsEnabled="{Binding CanCompare}" Margin="0,0,8,6" />
+      <Button Content="Phân tích bằng Claude" Click="OnAskClaude" IsEnabled="{Binding HasTarget}" Margin="0,0,8,6" />
+    </WrapPanel>
+
+    <StackPanel Grid.Row="2" Spacing="4">
+      <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding Busy}">
+        <ProgressBar IsIndeterminate="True" Width="120" />
+        <TextBlock Text="{Binding Progress}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <Button Content="Huỷ" Click="OnCancel" />
+      </StackPanel>
+      <Border IsVisible="{Binding ShowExportPrompt}" Padding="12" CornerRadius="4" Background="#33FFAA00">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ExportPromptText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Export snapshot trước" Click="OnExportFirst" />
+            <Button Content="Bỏ qua" Click="OnSkipExport" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="#E5484D" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding PickedText}" IsVisible="{Binding HasPicked}" TextWrapping="Wrap" FontWeight="SemiBold" />
+    </StackPanel>
+
+    <TextBlock Grid.Row="3" Text="Chọn 1 session để xem kiểm tra và tạo report; chọn đúng 2 session (Ctrl+click) để so sánh."
+               Opacity="0.7" TextWrapping="Wrap" />
+
+    <Grid Grid.Row="4" ColumnDefinitions="120,80,130,150,*,70,70" Margin="12,0,12,0">
+      <TextBlock Text="Game" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="1" Text="Version" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="2" Text="Ngày" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="3" Text="Kịch bản" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="4" Text="Máy" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="5" Text="Kiểm tra" FontWeight="SemiBold" />
+      <TextBlock Grid.Column="6" Text="Snapshot" FontWeight="SemiBold" />
+    </Grid>
+
+    <ListBox Grid.Row="5" x:Name="List" ItemsSource="{Binding Rows}" SelectionMode="Multiple,Toggle"
+             SelectionChanged="OnSelectionChanged">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="vm:SessionListRow">
+          <Grid ColumnDefinitions="120,80,130,150,*,70,70">
+            <TextBlock Text="{Binding Game}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="1" Text="{Binding Version}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="2" Text="{Binding Date}" />
+            <TextBlock Grid.Column="3" Text="{Binding Scenario}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="4" Text="{Binding Device}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Grid.Column="5" Text="{Binding Validation}" />
+            <TextBlock Grid.Column="6" Text="{Binding Snapshot}" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <StackPanel Grid.Row="6" Spacing="4" IsVisible="{Binding HasIssues}">
+      <TextBlock Text="{Binding IssuesTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <ScrollViewer MaxHeight="170">
+        <ItemsControl ItemsSource="{Binding Issues}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:IssueRow">
+              <Grid ColumnDefinitions="80,*">
+                <TextBlock Text="{Binding Severity}" FontWeight="SemiBold" />
+                <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </StackPanel>
+  </Grid>
+</UserControl>

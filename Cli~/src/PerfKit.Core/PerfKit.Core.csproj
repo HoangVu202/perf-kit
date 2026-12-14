@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PerfKit.Cli</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Artifact contract shared with the Unity package: compiled from the same source files. -->
+  <ItemGroup>
+    <Compile Include="../../../com.bravestars.perfkit/Runtime/Facade/Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="../../shared/*.cs" Link="SharedSchema/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- The perfkit-analysis and finding-root-cause skills, sent to Claude when its working directory has no copy of them. -->
+  <ItemGroup>
+    <EmbeddedResource Include="../../../com.bravestars.perfkit/Samples~/Skill/perfkit-analysis/SKILL.md" LogicalName="perfkit-analysis.SKILL.md" />
+    <EmbeddedResource Include="../../../com.bravestars.perfkit/Samples~/Skill/finding-root-cause/SKILL.md" LogicalName="finding-root-cause.SKILL.md" />
+  </ItemGroup>
+
+</Project>

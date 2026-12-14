@@ -1,0 +1,5 @@
+Cli~/dist/
+bin/
+obj/
+.vs/
+.idea/

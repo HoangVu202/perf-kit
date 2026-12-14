@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PerfKit.App.ViewModels"
+             x:Class="PerfKit.Desktop.Views.ClaudePanel"
+             x:DataType="vm:ClaudePanelViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" Margin="12" RowSpacing="8">
+    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+      <TextBlock Text="{Binding Title}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <Button Grid.Column="1" Content="Mở trong Terminal" Click="OnOpenTerminal" IsEnabled="{Binding CanOpenTerminal}"
+              ToolTip.Tip="Tiếp tục cuộc trò chuyện này trong terminal (giao diện Claude Code đầy đủ)" />
+      <Button Grid.Column="2" Content="Đóng" Click="OnClose" />
+    </Grid>
+    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding Busy}">
+      <ProgressBar IsIndeterminate="True" Width="80" />
+      <TextBlock Text="{Binding Progress}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="180" />
+      <Button Content="Dừng" Click="OnStop" />
+    </StackPanel>
+    <StackPanel Grid.Row="2" Spacing="4">
+      <Border IsVisible="{Binding HasChoice}" Padding="10" CornerRadius="4" Background="#332A78D6">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding ChoiceText}" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Content="Tiếp tục phân tích trước" Click="OnContinue" />
+            <Button Content="Phân tích mới" Click="OnStartNew" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="{Binding Error}" IsVisible="{Binding HasError}" Foreground="#E5484D" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Opacity="0.75" />
+    </StackPanel>
+    <TextBox x:Name="Output" Grid.Row="3" Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+             AcceptsReturn="True" VerticalAlignment="Stretch" />
+    <TextBlock Grid.Row="4" Text="Claude chỉ đọc dữ liệu và code, không sửa file nào." Opacity="0.6" TextWrapping="Wrap" FontSize="12" />
+    <Grid Grid.Row="5" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+      <TextBox Text="{Binding FollowUp}" Watermark="Hỏi thêm Claude..." TextWrapping="Wrap" AcceptsReturn="False" KeyDown="OnFollowUpKeyDown" />
+      <Button Grid.Column="1" Content="Gửi" Click="OnSend" IsEnabled="{Binding CanSend}" VerticalAlignment="Top" />
+    </Grid>
+  </Grid>
+</UserControl>

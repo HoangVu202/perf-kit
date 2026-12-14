@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <!-- Linked package sources are not nullable-annotated. -->
+    <NoWarn>$(NoWarn);CS8632</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/PerfKit.Cli/PerfKit.Cli.csproj" />
+    <ProjectReference Include="../../src/PerfKit.Core/PerfKit.Core.csproj" />
+    <ProjectReference Include="../../src/PerfKit.App/PerfKit.App.csproj" />
+    <!-- Build-only: makes `dotnet test PerfKit.Cli.sln` compile the Desktop app too (warnings are errors there). -->
+    <ProjectReference Include="../../src/PerfKit.Desktop/PerfKit.Desktop.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <!-- Pure-logic package sources (no UnityEngine) tested here as well. -->
+  <ItemGroup>
+    <Compile Include="../../../com.bravestars.perfkit/Runtime/Sampling/FrameSample.cs" Link="Package/FrameSample.cs" />
+    <Compile Include="../../../com.bravestars.perfkit/Runtime/Sampling/HitchDetector.cs" Link="Package/HitchDetector.cs" />
+    <Compile Include="../../../com.bravestars.perfkit/Runtime/Sampling/FrameTimeHistogram.cs" Link="Package/FrameTimeHistogram.cs" />
+    <Compile Include="../../../com.bravestars.perfkit/Runtime/Sampling/SegmentAccumulator.cs" Link="Package/SegmentAccumulator.cs" />
+  </ItemGroup>
+
+</Project>

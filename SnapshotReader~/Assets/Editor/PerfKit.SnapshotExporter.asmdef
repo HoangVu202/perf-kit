@@ -1,0 +1,22 @@
+{
+    "name": "Unity.MemoryProfiler.Editor.PerformanceTests",
+    "rootNamespace": "PerfKit",
+    "references": [
+        "Unity.MemoryProfiler.Editor",
+        "Unity.MemoryProfiler",
+        "Unity.Collections",
+        "Unity.Burst",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": true,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

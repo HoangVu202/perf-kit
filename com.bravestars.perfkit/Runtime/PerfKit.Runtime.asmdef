@@ -1,0 +1,20 @@
+{
+    "name": "PerfKit.Runtime",
+    "rootNamespace": "Bravestars.Perf",
+    "references": [
+        "PerfKit.Facade",
+        "Bravestars.Automation"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PERFKIT_ENABLED",
+        "AUTOMATION_ENABLED"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

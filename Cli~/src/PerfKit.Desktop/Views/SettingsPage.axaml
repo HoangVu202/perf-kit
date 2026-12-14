@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:PerfKit.App.ViewModels"
+             x:Class="PerfKit.Desktop.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16" Spacing="10" MaxWidth="900" HorizontalAlignment="Left">
+      <TextBlock Text="Cài đặt" FontSize="22" FontWeight="SemiBold" />
+
+      <TextBlock Text="Thư mục perf-data" />
+      <TextBox Text="{Binding PerfDataDir}" />
+
+      <TextBlock Text="Đường dẫn adb (để trống = tự dò)" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding AdbPath}" />
+        <Button Grid.Column="1" Content="Kiểm tra" Click="OnCheckAdb" />
+      </Grid>
+      <TextBlock Text="{Binding AdbResult}" TextWrapping="Wrap" />
+
+      <TextBlock Text="Đường dẫn Unity (để trống = tự dò 6000.0.66f2)" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding UnityPath}" />
+        <Button Grid.Column="1" Content="Kiểm tra" Click="OnCheckUnity" />
+      </Grid>
+      <TextBlock Text="{Binding UnityResult}" TextWrapping="Wrap" />
+
+      <TextBlock Text="Đường dẫn claude (để trống = tìm trong PATH)" />
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+        <TextBox Text="{Binding ClaudePath}" />
+        <Button Grid.Column="1" Content="Kiểm tra" Click="OnCheckClaude" />
+      </Grid>
+      <TextBlock Text="{Binding ClaudeResult}" TextWrapping="Wrap" />
+
+      <TextBlock Text="Dự án SnapshotReader (để trống = dùng bản trong repo)" />
+      <TextBox Text="{Binding ReaderProjectPath}" />
+
+      <TextBlock Text="Package ID gần nhất" />
+      <TextBox Text="{Binding LastPackageId}" />
+
+      <CheckBox Content="Tự động xuất snapshot memory" IsChecked="{Binding AutoExportSnapshots}" />
+      <CheckBox Content="Phân tích Claude: mở trong Terminal thay vì trong app" IsChecked="{Binding ClaudeInTerminal}" />
+      <CheckBox Content="Phân tích Claude: mở trong Claude desktop (tab Code), ưu tiên hơn Terminal" IsChecked="{Binding ClaudeInDesktop}" />
+
+      <TextBlock Text="Repo của game (gameId / đường dẫn)" FontWeight="SemiBold" Margin="0,8,0,0" />
+      <ItemsControl ItemsSource="{Binding Repos}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:RepoRow">
+            <Grid ColumnDefinitions="200,*,Auto" ColumnSpacing="8" Margin="0,2">
+              <TextBox Text="{Binding GameId}" Watermark="gameId" />
+              <TextBox Grid.Column="1" Text="{Binding Path}" Watermark="Đường dẫn repo" />
+              <Button Grid.Column="2" Content="Xóa" Click="OnRemoveRepo" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button Content="Thêm" Click="OnAddRepo" HorizontalAlignment="Left" />
+
+      <Button Content="Lưu" Click="OnSave" HorizontalAlignment="Left" Margin="0,12,0,0" />
+      <TextBlock Text="{Binding SaveResult}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

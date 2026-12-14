@@ -1,0 +1,10 @@
+bin/
+obj/
+*.user
+.vs/
+TestResults/
+publish/
+
+# Root .gitignore ignores Unity-generated *.csproj/*.sln; the CLI needs its own.
+!*.csproj
+!*.sln
