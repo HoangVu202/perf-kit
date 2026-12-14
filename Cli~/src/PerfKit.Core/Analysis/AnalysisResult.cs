@@ -106,7 +106,7 @@ namespace PerfKit.Cli.Analysis
         public int Over100Ms { get; set; }
         public int Hitches { get; set; }
         public double? HitchesPerMinute { get; set; }
-        /// <summary>PerfDog rules, see <see cref="JankDetector"/>. BigJanks are included in Janks.</summary>
+        /// <summary>Jank rules, see <see cref="JankDetector"/>. BigJanks are included in Janks.</summary>
         public int Janks { get; set; }
         public int BigJanks { get; set; }
         public double? JanksPer10Min { get; set; }
@@ -199,7 +199,7 @@ namespace PerfKit.Cli.Analysis
         public double? P99Ms { get; set; }
         public double? MaxMs { get; set; }
         public int Hitches { get; set; }
-        /// <summary>PerfDog Jank / BigJank / Stutter over the step's frames (t in (start, end]); 0 / null without times.</summary>
+        /// <summary>Jank / BigJank / Stutter over the step's frames (t in (start, end]); 0 / null without times.</summary>
         public int Janks { get; set; }
         public int BigJanks { get; set; }
         public double? StutterPercent { get; set; }

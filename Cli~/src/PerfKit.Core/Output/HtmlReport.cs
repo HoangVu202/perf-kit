@@ -47,7 +47,7 @@ namespace PerfKit.Cli.Output
             Tile(sb, "FPS trung bình", F(f.AvgFps), null, "Số frame vẽ được mỗi giây, trung bình cả phiên. Cao và đều là tốt.");
             Tile(sb, "Frame time p95", F(f.P95Ms), "ms", "95% số frame xong trong thời gian này; 5% còn lại chậm hơn. 16,7 ms = 60 FPS, 33,3 ms = 30 FPS.");
             Tile(sb, "Frame time p99", F(f.P99Ms), "ms", "Chỉ 1% số frame chậm hơn mức này: phản ánh các lần khựng hiếm.");
-            Tile(sb, "Jank", f.Janks.ToString(), F(f.JanksPer10Min) + " /10 phút", "Frame giật người chơi thấy được (cách tính PerfDog): dài hơn 2 lần TB 3 frame trước và hơn 83,3 ms.");
+            Tile(sb, "Jank", f.Janks.ToString(), F(f.JanksPer10Min) + " /10 phút", "Frame giật người chơi thấy được: dài hơn 2 lần TB 3 frame trước và hơn 83,3 ms.");
             Tile(sb, "BigJank", f.BigJanks.ToString(), F(f.BigJanksPer10Min) + " /10 phút", "Jank nặng: như Jank nhưng hơn 125 ms. Cũng được tính là Jank.");
             Tile(sb, "Stutter", F(f.StutterPercent, "0.00"), "%", "Tỉ lệ thời gian nằm trong các frame Jank. Càng gần 0 càng mượt.");
             if (r.Gc.Collections != null)
@@ -107,7 +107,7 @@ namespace PerfKit.Cli.Output
                 sb.Append("<div class=\"legend\" id=\"event-legend\"><span class=\"muted\">Mốc sự kiện (bấm để ẩn/hiện):</span></div>");
             sb.Append("<p class=\"muted note\">Kéo thanh dưới mỗi biểu đồ để xem một khoảng thời gian: mọi biểu đồ theo thời gian và các số TB / p95 / p99 / max phía trên đều tính lại cho khoảng đó.</p>");
             sb.Append("<p class=\"muted note\">Mỗi biểu đồ gom các chỉ số liên quan thành tab; dưới tab là giải thích ý nghĩa và cách đọc của từng đường.</p>");
-            Fig(sb, "fps", "FPS &amp; Frame time", "độ mượt: FPS, Jank / BigJank / Stutter theo cách tính PerfDog, frame time từng frame");
+            Fig(sb, "fps", "FPS &amp; Frame time", "độ mượt: FPS, Jank / BigJank / Stutter, frame time từng frame");
             // Every chart is always shown; a tab without data says "không có" and opens the reason and how to measure it.
             var sys = r.System;
             Fig(sb, "cpu", "CPU Usage", "CPU % của game và cả máy, xung CPU, thời gian main / render thread theo hạng mục");
@@ -1041,14 +1041,14 @@ namespace PerfKit.Cli.Output
             }
             const D={
               fps:['FPS: số frame vẽ được mỗi giây (trung bình trong giây). 60 là mượt với máy 60 Hz; tụt xuống là người chơi thấy chậm.',
-                'Jank: số frame giật trong giây theo cách tính PerfDog: frame dài hơn 2 lần trung bình 3 frame trước VÀ dài hơn 83,3 ms (2 frame phim 24 fps). Người chơi thấy rõ là khựng.',
+                'Jank: số frame giật trong giây: frame dài hơn 2 lần trung bình 3 frame trước VÀ dài hơn 83,3 ms (2 frame phim 24 fps). Người chơi thấy rõ là khựng.',
                 'BigJank: như Jank nhưng dài hơn 125 ms (3 frame phim): khựng nặng. BigJank cũng được đếm là Jank.',
                 'Stutter: % thời gian của giây nằm trong các frame Jank. Tổng cả khoảng = thời gian frame Jank ÷ tổng thời gian; càng gần 0 càng mượt.',
-                'Khác PerfDog: PerfKit đo vòng lặp game, PerfDog đo lúc màn hình hiển thị (SurfaceFlinger), nên số gần giống nhưng không trùng khít.'],
+                'PerfKit đo vòng lặp game, không đo lúc màn hình hiển thị (SurfaceFlinger), nên số có thể lệch chút so với công cụ đo theo màn hình.'],
               frames:['Frame time: thời gian của từng frame (ms). 16,7 ms = 60 FPS, 33,3 ms = 30 FPS. Mỗi điểm là frame chậm nhất trong nhóm; kéo thanh dưới để phóng to tới từng frame.',
                 'p95 / p99: 95% / 99% số frame nhanh hơn mức này. p99 cao mà TB thấp là game chạy nhanh nhưng thỉnh thoảng khựng.',
                 'Chấm cam / đỏ: frame Jank / BigJank.'],
-              cpuPct:['App CPU: thời gian CPU mà riêng game dùng ÷ (thời gian × số nhân), như mặc định của PerfDog. 100% = mọi nhân chạy kín.',
+              cpuPct:['App CPU: thời gian CPU mà riêng game dùng ÷ (thời gian × số nhân). 100% = mọi nhân chạy kín.',
                 'Total CPU: CPU của cả máy (game + hệ điều hành + app nền). Cao hơn App CPU nhiều là có thứ khác đang chiếm CPU, phiên đo bị nhiễu. Đọc trong game khi máy cho phép, không thì do PerfKit Desktop đọc qua adb khi máy kết nối (cáp hoặc WiFi).',
                 'Đường "1 nhân chạy kín": game Unity chủ yếu dồn việc vào main thread và render thread, mỗi luồng 1 nhân. App CPU thấp KHÔNG có nghĩa CPU không nghẽn: xem tab Main thread (ms) để biết.',
                 '% luôn phải đọc cùng xung CPU: máy hạ xung vì nóng thì cùng lượng việc ra % cao hơn.'],
@@ -1060,7 +1060,7 @@ namespace PerfKit.Cli.Output
               cpuRender:['Render thread: luồng đưa lệnh vẽ cho driver đồ hoạ: thực thi lệnh vẽ, UI overlay, chờ GPU, chờ main thread.',
                 '"Chờ main thread" lớn không có nghĩa CPU nghẽn: trên Android khi GPU chậm thì main thread đứng chờ trước, nên render thread cũng rảnh theo.',
                 'Bản build có đo thời gian CPU của thread: "thực thi lệnh vẽ" được tách thành "Driver làm việc (CPU)" và "Chờ trong driver" (ước tính theo giây: driver OpenGL ES đứng chờ GPU ngay trong lệnh vẽ). Chờ lớn → giảm tải GPU; làm việc lớn → giảm draw call / SetPass.'],
-              gpuBusy:['GPU bận: % thời gian GPU Adreno thực sự làm việc trong mỗi giây, do driver đếm (kgsl gpubusy), PerfKit Desktop đọc qua adb. Đây là số PerfDog dùng cho GPU Usage.',
+              gpuBusy:['GPU bận: % thời gian GPU Adreno thực sự làm việc trong mỗi giây, do driver đếm (kgsl gpubusy), PerfKit Desktop đọc qua adb.',
                 'Gần 90–100% là GPU nghẽn: giảm độ phân giải, overdraw, hiệu ứng toàn màn hình, shader nặng. Thấp mà FPS vẫn thấp thì nút thắt ở CPU.',
                 'Đọc cùng xung GPU: bận 90% ở xung thấp khác hẳn bận 90% ở xung tối đa.',
                 'Biểu đồ FPS bên dưới cùng khoảng thời gian: FPS tụt đúng lúc GPU bận gần 100% là GPU nghẽn.'],
@@ -1073,7 +1073,7 @@ namespace PerfKit.Cli.Output
                 'Graphics: texture, mesh, render target trên GPU theo ước tính của Unity (Gfx Used).',
                 'Untracked: phần Unity không theo dõi = Resident − Allocated: thư viện .so, SDK quảng cáo / analytics (Java + native), driver đồ hoạ, mã chương trình. Là ước tính, Memory Profiler chia chi tiết hơn nên không khớp tuyệt đối.',
                 'Allocated (đường đứt): tổng bộ nhớ Unity đã cấp phát (Total Reserved).'],
-              memPss:['PSS: RAM thật của game, phần dùng chung với app khác (thư viện hệ thống) chia theo tỉ lệ. Android dùng số này để quyết định kill app khi thiếu RAM; đây là đường "Memory" của PerfDog.',
+              memPss:['PSS: RAM thật của game, phần dùng chung với app khác (thư viện hệ thống) chia theo tỉ lệ. Android dùng số này để quyết định kill app khi thiếu RAM.',
                 'RSS: như PSS nhưng tính trọn phần dùng chung, luôn lớn hơn PSS.',
                 'Swap: phần RAM của game bị nén vào zRAM. Swap tăng là máy đang thiếu RAM, dễ bị kill khi ra nền.',
                 'System Used (Unity): số Unity báo cho bộ nhớ hệ điều hành cấp cho game, gần với PSS / RSS.'],

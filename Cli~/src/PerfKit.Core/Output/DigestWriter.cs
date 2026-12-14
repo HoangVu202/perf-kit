@@ -60,7 +60,7 @@ namespace PerfKit.Cli.Output
                 Row(sb, "GPU bận (kgsl gpubusy) TB / p95 / max %", gb.Samples > 0
                     ? $"{F(gb.Avg)} / {F(gb.P95)} / {F(gb.Max)} ({gb.Samples} mẫu)"
                     : $"— (không mẫu nào nằm trong phiên, bỏ {gb.Dropped})");
-            Row(sb, "Jank / BigJank (cách tính PerfDog)", $"{f.Janks} ({F(f.JanksPer10Min)} /10 phút) / {f.BigJanks} ({F(f.BigJanksPer10Min)} /10 phút)");
+            Row(sb, "Jank / BigJank", $"{f.Janks} ({F(f.JanksPer10Min)} /10 phút) / {f.BigJanks} ({F(f.BigJanksPer10Min)} /10 phút)");
             Row(sb, "Stutter (thời gian frame Jank / tổng thời gian)", $"{F(f.StutterPercent, "0.00")}%");
             Row(sb, "Hitch", $"{f.Hitches} ({F(f.HitchesPerMinute)} /phút)");
             Row(sb, "Frame > 33 / 50 / 100 ms", $"{f.Over33Ms} / {f.Over50Ms} / {f.Over100Ms}");

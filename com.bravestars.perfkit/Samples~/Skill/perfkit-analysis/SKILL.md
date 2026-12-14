@@ -53,7 +53,7 @@ its output into concrete, code-level suggestions. **You never decide pass/fail**
   when it grows across several runs.
 - `diagnostics.previousExit` is about the app run *before* this session (e.g. a crash during the last test) —
   mention it, but do not blame this session for it. `diagnostics.sessionExit` is this session dying.
-- Smoothness uses PerfDog's rules (`frames.janks`, `bigJanks`, `janksPer10Min`, `stutterPercent`, also per step and
+- Smoothness uses Jank rules (`frames.janks`, `bigJanks`, `janksPer10Min`, `stutterPercent`, also per step and
   per second): Jank = frame > 2× the average of the previous 3 frames and > 83.3 ms; BigJank the same with 125 ms (a
   BigJank is also a Jank); Stutter = Jank frame time ÷ total time. Lead with these when talking about smoothness;
   hitches (median-relative, from 50 ms) are finer-grained and mainly point at the profiler captures and markers.

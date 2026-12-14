@@ -787,7 +787,7 @@ namespace PerfKit.Cli.Analysis
                 r.Steps.RemoveAll(s => s.Name == "session" && s.Loop < 0);
         }
 
-        /// <summary>PerfDog Jank / BigJank / Stutter over each step's frames (t in (start, end]).</summary>
+        /// <summary>Jank / BigJank / Stutter over each step's frames (t in (start, end]).</summary>
         static void FillStepJank(FrameTable f, AnalysisResult r, byte[] janks)
         {
             var t = f.Column("t");

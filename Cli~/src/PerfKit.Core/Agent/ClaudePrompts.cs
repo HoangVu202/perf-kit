@@ -33,7 +33,7 @@ namespace PerfKit.Cli.Agent
                               "Trước tiên kiểm tra FPS có bị khoá do tần số màn hình không khớp với FPS mục tiêu không (session.refreshRateHz không chia hết cho targetFrameRate, " +
                               "ví dụ game 60 FPS trên màn 90 Hz chỉ chạy 45 FPS): nếu có thì ghi rõ \"FPS bị khoá do tần số màn hình không khớp\", cách sửa (KitDisplayRefresh) " +
                               "và không coi FPS thấp đó là vấn đề CPU / GPU.");
-                    lines.Add("2. Độ mượt: Jank / BigJank / Stutter (cách tính PerfDog) theo phiên và theo step, rồi hitch và freeze: marker tốn nhất, sự kiện game gần nhất, nguyên nhân.");
+                    lines.Add("2. Độ mượt: Jank / BigJank / Stutter theo phiên và theo step, rồi hitch và freeze: marker tốn nhất, sự kiện game gần nhất, nguyên nhân.");
                     lines.Add("3. CPU theo hạng mục (scripts, UI, animation, physics, loading) và GC alloc mỗi frame.");
                     lines.Add("4. Render / GPU: draw call, SetPass, overdraw, độ phân giải, shader.");
                     lines.Add("5. Ổn định và nhiệt: lỗi C#, freeze/ANR, nhiệt độ pin, hạ xung.");

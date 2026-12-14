@@ -3,13 +3,13 @@ using Bravestars.Perf;
 namespace PerfKit.Cli.Analysis
 {
     /// <summary>
-    /// PerfDog's stutter rules, applied to frames.csv dt:
+    /// Stutter rules, applied to frames.csv dt:
     /// Jank = frame time &gt; 2 × average of the previous 3 frames AND &gt; 2 film frames (1000/24 × 2 ≈ 83.33 ms);
     /// BigJank = the same with 3 film frames (125 ms), so every BigJank is also a Jank;
     /// Stutter = total time of the Jank frames ÷ total time (%).
     /// Only frames used for statistics count (excluded frames and missing dt are skipped, also as history), and the first
-    /// three of them are never a Jank (no history yet). PerfDog measures display intervals (SurfaceFlinger); PerfKit
-    /// measures the game loop, so numbers are close but not identical.
+    /// three of them are never a Jank (no history yet). PerfKit measures the game loop, not display intervals
+    /// (SurfaceFlinger), so tools that read the display give close but not identical numbers.
     /// </summary>
     public static class JankDetector
     {
